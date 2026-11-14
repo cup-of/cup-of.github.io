@@ -7,7 +7,7 @@ const cursor = document.getElementById("frogCursor");
 if (cursor) {
   const IDLE_GIF = 'url("assets/cursor-stationary.gif")';
   const MOVE_GIF = 'url("assets/cursor-left.gif")';
-  const TOUCH_LIFT = 70; // px above the fingertip so the finger doesn't hide it
+  const TOUCH_LIFT = 45; // px above the fingertip so the finger doesn't hide it
   let idleTimer;
   let lastTouchX = null;
 
