@@ -1,22 +1,25 @@
 // ============ Frog cursor ============
 // A frog follows the mouse. It faces the direction of travel and shows the
-// "sitting" gif when the pointer is idle.
+// "sitting" gif when the pointer is idle. On touch screens it follows the
+// finger while pressed and stays where the finger lifts, like a parked mouse.
 const cursor = document.getElementById("frogCursor");
 
 if (cursor) {
   const IDLE_GIF = 'url("assets/cursor-stationary.gif")';
   const MOVE_GIF = 'url("assets/cursor-left.gif")';
+  const TOUCH_LIFT = 70; // px above the fingertip so the finger doesn't hide it
   let idleTimer;
+  let lastTouchX = null;
 
-  document.addEventListener("mousemove", (event) => {
+  const moveFrog = (x, y, dx) => {
     cursor.style.opacity = "1";
-    cursor.style.left = `${event.clientX}px`;
-    cursor.style.top = `${event.clientY}px`;
+    cursor.style.left = `${x}px`;
+    cursor.style.top = `${y}px`;
 
     // face the direction of horizontal travel
-    if (event.movementX > 0) {
+    if (dx > 0) {
       cursor.style.transform = "translate(-50%, -50%) scaleX(-1)";
-    } else if (event.movementX < 0) {
+    } else if (dx < 0) {
       cursor.style.transform = "translate(-50%, -50%) scaleX(1)";
     }
 
@@ -28,7 +31,34 @@ if (cursor) {
     idleTimer = setTimeout(() => {
       cursor.style.backgroundImage = IDLE_GIF;
     }, 150);
+  };
+
+  // Mouse, trackpad and pen only: touch is handled below, and the emulated
+  // mouse events browsers send after a tap would yank the frog onto the finger.
+  document.addEventListener("pointermove", (event) => {
+    if (event.pointerType === "touch") return;
+    moveFrog(event.clientX, event.clientY, event.movementX);
   });
+
+  // Touch events (not pointer events) because they keep firing while the
+  // finger scrolls the page, so the frog can ride along.
+  const followFinger = (event) => {
+    const touch = event.touches[0];
+    if (!touch) return;
+    const dx = lastTouchX === null ? 0 : touch.clientX - lastTouchX;
+    lastTouchX = touch.clientX;
+    moveFrog(touch.clientX, touch.clientY - TOUCH_LIFT, dx);
+  };
+
+  document.addEventListener(
+    "touchstart",
+    (event) => {
+      lastTouchX = null;
+      followFinger(event);
+    },
+    { passive: true }
+  );
+  document.addEventListener("touchmove", followFinger, { passive: true });
 }
 
 // ============ Ostrich entrance ============
@@ -207,8 +237,40 @@ if (navList) {
 
   const resetMagnify = () => chars.forEach(applyWave);
 
-  navList.addEventListener("pointermove", (e) => magnify(e.clientX));
+  // Touch: pressing shows the wave under the finger and dragging sideways
+  // sweeps it along (CSS touch-action leaves horizontal drags to us). A drag
+  // that ends on a link shouldn't count as tapping it.
+  const DRAG_SLOP = 10; // px of travel before a touch counts as a drag
+  let touchStartX = 0;
+  let touchDragged = false;
+
+  navList.addEventListener("pointerdown", (e) => {
+    touchDragged = false;
+    if (e.pointerType !== "touch") return;
+    touchStartX = e.clientX;
+    magnify(e.clientX);
+  });
+
+  navList.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "touch" && Math.abs(e.clientX - touchStartX) > DRAG_SLOP) {
+      touchDragged = true;
+    }
+    magnify(e.clientX);
+  });
+
   navList.addEventListener("pointerleave", resetMagnify);
+  navList.addEventListener("pointercancel", resetMagnify);
+
+  navList.addEventListener(
+    "click",
+    (e) => {
+      if (touchDragged) {
+        e.preventDefault();
+        touchDragged = false;
+      }
+    },
+    true
+  );
 
   let resizeRaf;
   window.addEventListener("resize", () => {
