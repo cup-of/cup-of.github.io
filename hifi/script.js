@@ -329,6 +329,38 @@ if (navList) {
   layout();
 }
 
+// ============ Tabs (About) ============
+// Chips swap the panel above them. Arrow keys / Home / End move between tabs
+// (only the selected tab is in the Tab order).
+document.querySelectorAll('[role="tablist"]').forEach((tablist) => {
+  const tabs = [...tablist.querySelectorAll('[role="tab"]')];
+
+  const select = (tab) => {
+    tabs.forEach((t) => {
+      const on = t === tab;
+      t.setAttribute("aria-selected", String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+    });
+  };
+
+  tabs.forEach((tab, i) => {
+    tab.addEventListener("click", () => select(tab));
+    tab.addEventListener("keydown", (e) => {
+      const next = {
+        ArrowRight: tabs[(i + 1) % tabs.length],
+        ArrowLeft: tabs[(i - 1 + tabs.length) % tabs.length],
+        Home: tabs[0],
+        End: tabs[tabs.length - 1],
+      }[e.key];
+      if (!next) return;
+      e.preventDefault();
+      next.focus();
+      select(next);
+    });
+  });
+});
+
 // ============ Mailing list signup (placeholder) ============
 // Not wired to a mailing service yet; just stop the page from reloading.
 const signupForm = document.getElementById("signupForm");

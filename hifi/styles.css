@@ -231,13 +231,17 @@ a {
 }
 
 .nav__list {
+  /* Extra hover/tap reach above and below the text (letters also ride the
+     wave off the baseline). Padding paired with a matching negative margin,
+     here and on the links, so the layout doesn't move. */
+  --nav-reach: clamp(1.1rem, 2vw, 1.25rem);
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
   gap: 0.3rem 0.7rem;
-  margin: 0;
-  padding: 0;
+  margin: calc(-1 * var(--nav-reach)) 0;
+  padding: var(--nav-reach) 0;
   list-style: none;
   /* Sideways finger drags drive the hover wave instead of panning; vertical
      drags still scroll. No text selection or link callout on long-press. */
@@ -266,6 +270,8 @@ a {
 
 .nav__list a {
   display: inline-block;
+  padding-block: var(--nav-reach);
+  margin-block: calc(-1 * var(--nav-reach));
   white-space: nowrap;
   color: #fff;
   font-family: "Quicksand", system-ui, sans-serif;
@@ -383,6 +389,88 @@ a {
   margin: 0 0 1rem;
 }
 
+.card p:last-child {
+  margin-bottom: 0;
+}
+
+/* ---- Tabs (About) ---- */
+/* Panels share one grid cell so the card is always as tall as the longest
+   one and the chips below don't jump when switching. Hidden panels keep
+   their space but are invisible (and so out of the a11y tree). */
+.tab-panels {
+  display: grid;
+}
+
+.tab-panel {
+  grid-area: 1 / 1;
+  align-self: center;
+}
+
+.tab-panel[hidden] {
+  display: block;
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tab-panel:not([hidden]) {
+    animation: tab-fade 0.25s ease-out;
+  }
+}
+
+@keyframes tab-fade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin: 1.5rem 0 0;
+}
+
+.chip {
+  padding: 0.35rem 0.9rem;
+  font: 700 0.9rem/1.5 "Quicksand", system-ui, sans-serif;
+  color: var(--brown);
+  border: 2px solid var(--brown);
+  border-radius: 999px;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+@media (hover: hover) {
+  .chip:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 2px 2px 0 var(--brown);
+  }
+}
+
+/* Selected tab sits raised, like the site's other buttons. */
+.chip[aria-selected="true"] {
+  transform: translate(-2px, -2px);
+  box-shadow: 3px 3px 0 var(--brown);
+}
+
+.chip:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.chip--teal {
+  background: var(--teal);
+}
+
+.chip--salmon {
+  background: var(--salmon);
+}
+
+.chip--sky {
+  background: var(--sky);
+}
+
 .card--split {
   display: grid;
   grid-template-columns: 1.2fr 1fr;
@@ -394,10 +482,6 @@ a {
   max-width: 40rem;
   margin-inline: auto;
   text-align: center;
-}
-
-.card--narrow .chips {
-  justify-content: center;
 }
 
 /* Thin frame around an embed (calendar plugin goes here). */
@@ -421,36 +505,6 @@ a {
   font-size: 1.15rem;
   font-weight: 700;
   line-height: 1.55;
-}
-
-/* ---- About ---- */
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  margin: 1.5rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.chip {
-  padding: 0.35rem 0.9rem;
-  border: 2px solid var(--brown);
-  border-radius: 999px;
-  font-size: 0.9rem;
-  font-weight: 700;
-}
-
-.chip--teal {
-  background: var(--teal);
-}
-
-.chip--salmon {
-  background: var(--salmon);
-}
-
-.chip--sky {
-  background: var(--sky);
 }
 
 /* ---- Contact ---- */

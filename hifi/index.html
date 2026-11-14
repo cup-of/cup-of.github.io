@@ -85,13 +85,26 @@
         <div class="container">
           <h2 class="section__title">About Us</h2>
           <div class="card card--narrow">
-            <p class="lede">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
-            <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
-            <ul class="chips">
-              <li class="chip chip--teal">Lorem ipsum</li>
-              <li class="chip chip--salmon">Dolor sit amet</li>
-              <li class="chip chip--sky">Consectetur</li>
-            </ul>
+            <!-- Tabs: each chip swaps the text above it (script.js) -->
+            <div class="tab-panels">
+              <div class="tab-panel" id="about-panel-1" role="tabpanel" aria-labelledby="about-tab-1">
+                <p class="lede">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+                <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+              </div>
+              <div class="tab-panel" id="about-panel-2" role="tabpanel" aria-labelledby="about-tab-2" hidden>
+                <p class="lede">Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+                <p>Curabitur pretium tincidunt lacus. Nulla gravida orci a odio. Nullam varius, turpis et commodo pharetra, est eros bibendum elit, nec luctus magna felis sollicitudin mauris. Integer in mauris eu nibh euismod.</p>
+              </div>
+              <div class="tab-panel" id="about-panel-3" role="tabpanel" aria-labelledby="about-tab-3" hidden>
+                <p class="lede">Integer in mauris eu nibh euismod gravida. Duis ac tellus et risus vulputate vehicula, donec lobortis risus a elit.</p>
+                <p>Etiam tempor. Ut ullamcorper, ligula eu tempor congue, eros est euismod turpis, id tincidunt sapien risus a quam. Maecenas fermentum consequat mi. Donec fermentum, pellentesque malesuada nulla a mi.</p>
+              </div>
+            </div>
+            <div class="chips" role="tablist" aria-label="About us">
+              <button class="chip chip--teal" id="about-tab-1" type="button" role="tab" aria-controls="about-panel-1" aria-selected="true">Lorem ipsum</button>
+              <button class="chip chip--salmon" id="about-tab-2" type="button" role="tab" aria-controls="about-panel-2" aria-selected="false" tabindex="-1">Dolor sit amet</button>
+              <button class="chip chip--sky" id="about-tab-3" type="button" role="tab" aria-controls="about-panel-3" aria-selected="false" tabindex="-1">Consectetur</button>
+            </div>
           </div>
         </div>
         <svg class="section__wave section__wave--to-yellow" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
