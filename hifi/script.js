@@ -99,7 +99,10 @@ const navBand = document.querySelector(".nav-band");
 const navWave = document.querySelector(".nav-band__wave");
 
 const waveTopPath = document.querySelector(".nav-band__wave--top path");
-const waveBottomPath = document.querySelector(".nav-band__wave--bottom path");
+// The nav band's bottom edge plus every section divider share one shape.
+const waveBottomPaths = document.querySelectorAll(
+  ".nav-band__wave--bottom path, .section__wave path"
+);
 
 // Rebuild a band wave path with a given number of humps so the band can carry
 // fewer, gentler waves on narrow screens (and match the text wave exactly).
@@ -168,9 +171,8 @@ if (navList) {
     const width = band.width || window.innerWidth;
     const periods = Math.max(2, Math.round(width / TARGET_WAVELENGTH));
     if (waveTopPath) waveTopPath.setAttribute("d", buildWavePath(periods, true));
-    if (waveBottomPath) {
-      waveBottomPath.setAttribute("d", buildWavePath(periods, false));
-    }
+    const bottomWave = buildWavePath(periods, false);
+    waveBottomPaths.forEach((path) => path.setAttribute("d", bottomWave));
     const waveHeight = navWave ? navWave.getBoundingClientRect().height : 44;
     const omega = (periods * 2 * Math.PI) / width;
     const amp = WAVE_AMP_RATIO * waveHeight;
@@ -218,6 +220,13 @@ if (navList) {
     document.fonts.ready.then(layout);
   }
   layout();
+}
+
+// ============ Mailing list signup (placeholder) ============
+// Not wired to a mailing service yet; just stop the page from reloading.
+const signupForm = document.getElementById("signupForm");
+if (signupForm) {
+  signupForm.addEventListener("submit", (event) => event.preventDefault());
 }
 
 // ============ Footer year ============

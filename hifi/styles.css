@@ -8,6 +8,8 @@
   --brown: #4a3728;
 
   --content-max: 60rem;
+  /* Shared by the nav band and every section divider so all waves match. */
+  --wave-h: clamp(34px, 5.5vw, 72px);
 }
 
 /* ============ Base ============ */
@@ -23,7 +25,8 @@ html {
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: "Quicksand", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-weight: 500;
   color: var(--brown);
   background: #fff;
   overflow-x: hidden;
@@ -68,6 +71,7 @@ a {
   body,
   a,
   button,
+  input,
   .magnifier {
     cursor: none;
   }
@@ -196,7 +200,7 @@ a {
   position: absolute;
   left: 0;
   width: 100%;
-  height: clamp(34px, 5.5vw, 72px);
+  height: var(--wave-h);
   display: block;
 }
 
@@ -276,26 +280,6 @@ a {
   text-decoration: none;
 }
 
-/* ============ Wave dividers ============ */
-.wave {
-  line-height: 0;
-}
-
-.wave svg {
-  display: block;
-  width: 100%;
-  height: clamp(72px, 10vw, 140px);
-}
-
-/* Upper half matches the last content section; the crest is the footer color. */
-.wave--footer {
-  background: var(--yellow);
-}
-
-.wave--footer .wave-pink {
-  fill: var(--salmon);
-}
-
 /* ============ Content ============ */
 .container {
   width: 100%;
@@ -305,17 +289,38 @@ a {
 }
 
 .section {
-  padding-block: clamp(3.5rem, 7vw, 6rem);
+  --section-pad: clamp(3.5rem, 7vw, 6rem);
+  position: relative;
+  /* Extra bottom room for the wave that flows into the next section. */
+  padding-block: var(--section-pad) calc(var(--section-pad) + var(--wave-h));
   /* Motif assets tile as a single horizontal row and scale to fill the
-     section height, so each panel shows one row of large shapes. */
+     section above its wave, so each panel shows one row of large shapes. */
   background-repeat: repeat-x;
-  background-position: center;
-  background-size: auto 100%;
+  background-position: center top;
+  background-size: auto calc(100% - var(--wave-h));
 }
 
-/* White band separating each colored panel, matching the prototype. */
-.section:not(:last-child) {
-  border-bottom: clamp(16px, 2.4vw, 30px) solid #fff;
+/* Hangs 1px past the section so fractional wave heights can't leave a
+   hairline of the section's own color along the boundary. */
+.section__wave {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 100%;
+  height: var(--wave-h);
+  display: block;
+}
+
+.section__wave--to-yellow path {
+  fill: var(--yellow);
+}
+
+.section__wave--to-sky path {
+  fill: var(--sky);
+}
+
+.section__wave--to-salmon path {
+  fill: var(--salmon);
 }
 
 .section--about {
@@ -334,26 +339,208 @@ a {
   background-image: url("assets/content-bg-mid.png"); /* blue diamonds */
 }
 
+/* Same face as the footer wordmark ("HiFi Arts Co."). Brown rather than the
+   footer's cream, which would disappear on the yellow sections. */
 .section__title {
-  font-size: clamp(1.5rem, 4vw, 2.25rem);
-  margin: 0 0 1rem;
+  margin: 0 0 1.75rem;
+  font-family: "Titan One", cursive;
+  font-weight: 400;
+  font-size: clamp(2rem, 4.5vw, 3rem);
+  line-height: 1.1;
+  text-align: center;
 }
 
-.section__body {
-  max-width: 65ch;
-  margin: 0 0 1rem;
+.section__intro {
+  max-width: 40rem;
+  margin: -0.5rem auto 2rem;
+  text-align: center;
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+/* ---- Cards ---- */
+.card {
+  background: var(--cream);
+  border: 3px solid var(--brown);
+  border-radius: 1.5rem;
+  box-shadow: 8px 8px 0 var(--brown);
+  padding: clamp(1.5rem, 4vw, 2.75rem);
   line-height: 1.7;
 }
 
-.section__body:last-child {
-  margin-bottom: 0;
+.card p {
+  margin: 0 0 1rem;
 }
 
-.section__image {
+.card--split {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 3rem);
+}
+
+.card--narrow {
+  max-width: 40rem;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.card--narrow .chips {
+  justify-content: center;
+}
+
+/* Thin frame around an embed (calendar plugin goes here). */
+.card--embed {
+  padding: clamp(0.5rem, 1.5vw, 0.875rem);
+}
+
+.card--embed .card__media {
+  border: 0;
+  border-radius: 1rem;
+}
+
+.card__media {
   width: 100%;
   height: auto;
-  border-radius: 12px;
-  margin: 1.75rem 0;
+  border: 3px solid var(--brown);
+  border-radius: 1rem;
+}
+
+.lede {
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.55;
+}
+
+/* ---- About ---- */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  padding: 0.35rem 0.9rem;
+  border: 2px solid var(--brown);
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.chip--teal {
+  background: var(--teal);
+}
+
+.chip--salmon {
+  background: var(--salmon);
+}
+
+.chip--sky {
+  background: var(--sky);
+}
+
+/* ---- Contact ---- */
+.contact-list {
+  display: grid;
+  gap: 0.9rem;
+  margin: 1.5rem 0 1.75rem;
+}
+
+.contact-list div {
+  display: grid;
+  grid-template-columns: 5rem 1fr;
+  gap: 1rem;
+}
+
+.contact-list dt {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  line-height: 1.7rem;
+  opacity: 0.7;
+}
+
+.contact-list dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.contact-list a {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+/* ---- Mailing list ---- */
+.signup {
+  display: flex;
+  gap: 0.75rem;
+  margin: 1.5rem 0 1rem;
+}
+
+.signup input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.75rem 1.25rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--brown);
+  background: #fff;
+  border: 3px solid var(--brown);
+  border-radius: 999px;
+}
+
+.signup input:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+}
+
+.fine-print {
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+
+.card .fine-print {
+  margin: 0;
+}
+
+/* ---- Buttons ---- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 1.5rem;
+  font: 700 1rem/1 "Quicksand", system-ui, sans-serif;
+  color: var(--brown);
+  background: var(--teal);
+  border: 3px solid var(--brown);
+  border-radius: 999px;
+  box-shadow: 3px 3px 0 var(--brown);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 var(--brown);
+}
+
+.btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--brown);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 /* ============ Footer ============ */
@@ -395,6 +582,10 @@ a {
   .site-header {
     padding-block: 2.7rem 1.9rem;
   }
+
+  .card--split {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* ============ Mobile ============ */
@@ -416,5 +607,9 @@ a {
 
   .nav__dot {
     margin-left: 0.35rem;
+  }
+
+  .signup {
+    flex-direction: column;
   }
 }

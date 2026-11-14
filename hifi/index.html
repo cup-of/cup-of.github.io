@@ -79,56 +79,101 @@
 
     <!-- ============ CONTENT ============ -->
     <main class="content">
+      <!-- Each section ends in the same wave as the nav band, filled with the
+           next section's color (shape synced to screen width in script.js). -->
       <section class="section section--about" id="about">
         <div class="container">
           <h2 class="section__title">About Us</h2>
-          <p class="section__body">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
-          <p class="section__body">Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
-          <p class="section__body">Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.</p>
-          <p class="section__body">Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt. Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet.</p>
+          <div class="card card--narrow">
+            <p class="lede">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+            <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+            <ul class="chips">
+              <li class="chip chip--teal">Lorem ipsum</li>
+              <li class="chip chip--salmon">Dolor sit amet</li>
+              <li class="chip chip--sky">Consectetur</li>
+            </ul>
+          </div>
         </div>
+        <svg class="section__wave section__wave--to-yellow" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,80 L1440,80 L1440,40 Q1380,72 1320,40 T1200,40 T1080,40 T960,40 T840,40 T720,40 T600,40 T480,40 T360,40 T240,40 T120,40 T0,40 Z" />
+        </svg>
       </section>
 
       <section class="section section--calendar" id="calendar">
         <div class="container">
           <h2 class="section__title">Workshop Calendar</h2>
-          <p class="section__body">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.</p>
-          <img
-            class="section__image"
-            src="https://placehold.co/1000x500"
-            alt="Workshop calendar placeholder"
-          />
-          <p class="section__body">Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
-          <p class="section__body">Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.</p>
+          <p class="section__intro">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+          <!-- Placeholder until the third-party calendar plugin is embedded -->
+          <div class="card card--embed">
+            <img
+              class="card__media"
+              src="https://placehold.co/1000x600/63c9bc/4a3728?text=Workshop+calendar+plugin"
+              alt="Workshop calendar placeholder"
+            />
+          </div>
         </div>
+        <svg class="section__wave section__wave--to-sky" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,80 L1440,80 L1440,40 Q1380,72 1320,40 T1200,40 T1080,40 T960,40 T840,40 T720,40 T600,40 T480,40 T360,40 T240,40 T120,40 T0,40 Z" />
+        </svg>
       </section>
 
       <section class="section section--contact" id="contact">
         <div class="container">
           <h2 class="section__title">Contact Us</h2>
-          <p class="section__body">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
-          <p class="section__body">Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
-          <p class="section__body">Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.</p>
-          <p class="section__body">Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt.</p>
+          <div class="card card--split">
+            <div class="card__body">
+              <p class="lede">Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod tempor.</p>
+              <dl class="contact-list">
+                <div>
+                  <dt>Visit</dt>
+                  <dd>4586 Park Boulevard<br />San Diego, CA 92116</dd>
+                </div>
+                <div>
+                  <dt>Email</dt>
+                  <dd><a href="mailto:hello@example.com">hello@example.com</a></dd>
+                </div>
+                <div>
+                  <dt>Phone</dt>
+                  <dd>(555) 555-0123</dd>
+                </div>
+                <div>
+                  <dt>Hours</dt>
+                  <dd>Wed – Sun · 10am – 6pm</dd>
+                </div>
+              </dl>
+              <a class="btn" href="mailto:hello@example.com">Say hello</a>
+            </div>
+            <img
+              class="card__media"
+              src="https://placehold.co/600x520/63c9bc/4a3728?text=Map"
+              alt="Map placeholder"
+            />
+          </div>
         </div>
+        <svg class="section__wave section__wave--to-yellow" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,80 L1440,80 L1440,40 Q1380,72 1320,40 T1200,40 T1080,40 T960,40 T840,40 T720,40 T600,40 T480,40 T360,40 T240,40 T120,40 T0,40 Z" />
+        </svg>
       </section>
 
       <section class="section section--mailing" id="mailing">
         <div class="container">
           <h2 class="section__title">Mailing List</h2>
-          <p class="section__body">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
-          <p class="section__body">Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
-          <p class="section__body">Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.</p>
+          <div class="card card--narrow">
+            <p class="lede">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.</p>
+            <!-- Placeholder: not connected to a mailing service yet -->
+            <form class="signup" id="signupForm">
+              <label class="visually-hidden" for="signupEmail">Email address</label>
+              <input id="signupEmail" type="email" placeholder="you@example.com" required />
+              <button class="btn" type="submit">Subscribe</button>
+            </form>
+            <p class="fine-print">Lorem ipsum dolor sit amet. Unsubscribe anytime.</p>
+          </div>
         </div>
+        <svg class="section__wave section__wave--to-salmon" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,80 L1440,80 L1440,40 Q1380,72 1320,40 T1200,40 T1080,40 T960,40 T840,40 T720,40 T600,40 T480,40 T360,40 T240,40 T120,40 T0,40 Z" />
+        </svg>
       </section>
     </main>
-
-    <!-- Wave divider: white -> pink footer (all CSS/SVG) -->
-    <div class="wave wave--footer" aria-hidden="true">
-      <svg viewBox="0 0 1440 140" preserveAspectRatio="none">
-        <path class="wave-pink" d="M0,140 L1440,140 L1440,70 Q1380,110 1320,70 T1200,70 T1080,70 T960,70 T840,70 T720,70 T600,70 T480,70 T360,70 T240,70 T120,70 T0,70 Z" />
-      </svg>
-    </div>
 
     <!-- ============ FOOTER ============ -->
     <footer class="site-footer">
