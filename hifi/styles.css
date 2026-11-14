@@ -51,8 +51,18 @@ a {
 /* ============ Frog cursor ============ */
 /* Shown everywhere (on touch it follows the finger), but the system cursor is
    only hidden on devices that actually have one. */
-.frog-cursor {
+/* Screen-sized clipping layer: the frog is half off-screen whenever it's near
+   an edge, and iOS would otherwise let that widen the page sideways. */
+.frog-layer {
   position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+.frog-cursor {
+  position: absolute;
   top: 0;
   left: 0;
   width: 120px;
@@ -64,7 +74,6 @@ a {
   transform: translate(-50%, -50%);
   pointer-events: none;
   opacity: 0;
-  z-index: 9999;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -82,6 +91,9 @@ a {
   --ostrich-size: clamp(120px, 26vw, 340px);
   --header-gap: clamp(0.5rem, 3vw, 2.5rem);
   position: relative;
+  /* The speech bubble pokes a few px past the right edge on phones; clip
+     sideways only so it can't make the page scroll horizontally. */
+  overflow-x: clip;
   background: var(--teal);
   /* Minimums keep enough headroom on small screens for the magnifier's speech
      bubble (fixed height) to sit above it without clipping. Desktop is capped
@@ -196,6 +208,8 @@ a {
 /* ============ Nav band (yellow wavy strip) ============ */
 .nav-band {
   position: relative;
+  /* Bouncing letters at either end mustn't widen the page. */
+  overflow-x: clip;
   background: var(--yellow);
   padding: clamp(2.5rem, 6vw, 3.75rem) 1rem;
 }
@@ -499,6 +513,12 @@ a {
   height: auto;
   border: 3px solid var(--brown);
   border-radius: 1rem;
+}
+
+.card__map {
+  display: block;
+  aspect-ratio: 600 / 520;
+  background: var(--teal);
 }
 
 .lede {

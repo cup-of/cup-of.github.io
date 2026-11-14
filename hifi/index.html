@@ -8,6 +8,9 @@
       name="description"
       content="HiFi Arts Co. — art workshops and community in San Diego, California."
     />
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png" />
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -18,7 +21,9 @@
   </head>
   <body>
     <!-- Custom frog cursor (follows the mouse; swapped in script.js) -->
-    <div class="frog-cursor" id="frogCursor" aria-hidden="true"></div>
+    <div class="frog-layer" aria-hidden="true">
+      <div class="frog-cursor" id="frogCursor"></div>
+    </div>
 
     <!-- ============ HEADER ============ -->
     <header class="site-header" id="top">
@@ -156,11 +161,14 @@
               </dl>
               <a class="btn" href="mailto:hello@example.com">Say hello</a>
             </div>
-            <img
-              class="card__media"
-              src="https://placehold.co/600x520/63c9bc/4a3728?text=Map"
-              alt="Map placeholder"
-            />
+            <iframe
+              class="card__media card__map"
+              src="https://www.google.com/maps?q=4586+Park+Boulevard,+San+Diego,+CA+92116&amp;z=16&amp;output=embed"
+              title="Map: 4586 Park Boulevard, San Diego, CA 92116"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              allowfullscreen
+            ></iframe>
           </div>
         </div>
         <svg class="section__wave section__wave--to-yellow" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">

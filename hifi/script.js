@@ -37,6 +37,12 @@ if (cursor) {
   // mouse events browsers send after a tap would yank the frog onto the finger.
   document.addEventListener("pointermove", (event) => {
     if (event.pointerType === "touch") return;
+    // Embeds (the map) swallow pointer events once entered, so the frog would
+    // freeze at their edge; hide it until the pointer comes back out.
+    if (event.target.tagName === "IFRAME") {
+      cursor.style.opacity = "0";
+      return;
+    }
     moveFrog(event.clientX, event.clientY, event.movementX);
   });
 
