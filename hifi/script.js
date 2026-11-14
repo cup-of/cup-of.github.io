@@ -10,25 +10,38 @@ if (cursor) {
   const TOUCH_LIFT = 45; // px above the fingertip so the finger doesn't hide it
   let idleTimer;
   let lastTouchX = null;
+  let frogX = 0;
+  let frogY = 0;
+  let facing = 1; // 1 = art's natural (left-facing), -1 = mirrored
+  let moving = false;
+  let frameQueued = false;
+  let overEmbed = false;
+
+  // At most one style write per frame, however fast pointer events arrive.
+  const renderFrog = () => {
+    frameQueued = false;
+    cursor.style.opacity = overEmbed ? "0" : "1";
+    cursor.style.transform = `translate3d(${frogX}px, ${frogY}px, 0) translate(-50%, -50%) scaleX(${facing})`;
+  };
 
   const moveFrog = (x, y, dx) => {
-    cursor.style.opacity = "1";
-    cursor.style.left = `${x}px`;
-    cursor.style.top = `${y}px`;
-
+    frogX = x;
+    frogY = y;
     // face the direction of horizontal travel
-    if (dx > 0) {
-      cursor.style.transform = "translate(-50%, -50%) scaleX(-1)";
-    } else if (dx < 0) {
-      cursor.style.transform = "translate(-50%, -50%) scaleX(1)";
+    if (dx > 0) facing = -1;
+    else if (dx < 0) facing = 1;
+    if (!frameQueued) {
+      frameQueued = true;
+      requestAnimationFrame(renderFrog);
     }
 
-    if (cursor.style.backgroundImage !== MOVE_GIF) {
+    if (!moving) {
+      moving = true;
       cursor.style.backgroundImage = MOVE_GIF;
     }
-
     clearTimeout(idleTimer);
     idleTimer = setTimeout(() => {
+      moving = false;
       cursor.style.backgroundImage = IDLE_GIF;
     }, 150);
   };
@@ -39,7 +52,8 @@ if (cursor) {
     if (event.pointerType === "touch") return;
     // Embeds (the map) swallow pointer events once entered, so the frog would
     // freeze at their edge; hide it until the pointer comes back out.
-    if (event.target.tagName === "IFRAME") {
+    overEmbed = event.target.tagName === "IFRAME";
+    if (overEmbed) {
       cursor.style.opacity = "0";
       return;
     }
@@ -68,20 +82,31 @@ if (cursor) {
 }
 
 // ============ Ostrich entrance ============
-// The entrance gif plays once and holds its last frame, which is identical to
-// the blink gif's first frame. Swapping late is invisible; swapping early would
-// cut the entrance short.
+// The entrance animation plays once and holds its last frame, which is
+// identical to the blink loop's first frame. Swapping late is invisible;
+// swapping early would cut the entrance short. Uses whichever format (WebP or
+// GIF) the browser picked for the entrance.
 const ostrich = document.getElementById("ostrichImg");
+const ostrichSource = document.getElementById("ostrichSource");
 
 if (ostrich) {
-  const BLINK_GIF = "assets/ostrich-blinking.gif";
-  const ENTER_MS = 1500; // full length of the entrance gif (pose settles ~1.1s)
-  new Image().src = BLINK_GIF; // preload so the swap is instant
+  const ENTER_MS = 1500; // full length of the entrance animation (pose settles ~1.1s)
 
   const startBlinking = () => {
-    setTimeout(() => {
-      ostrich.src = BLINK_GIF;
-    }, ENTER_MS);
+    const ext = ostrich.currentSrc.endsWith(".webp") ? "webp" : "gif";
+    const blink = new Image();
+    // Loaded only after the entrance so it doesn't compete with it, and
+    // swapped in only once downloaded so there's never a blank frame. (Not
+    // img.decode(): Chrome can leave that promise pending forever.)
+    const ready = new Promise((resolve) => {
+      blink.onload = blink.onerror = resolve;
+    });
+    blink.src = `assets/ostrich-blinking.${ext}`;
+    const entered = new Promise((resolve) => setTimeout(resolve, ENTER_MS));
+    Promise.all([ready, entered]).then(() => {
+      if (ostrichSource) ostrichSource.remove();
+      ostrich.src = blink.src;
+    });
   };
 
   if (ostrich.complete) {
@@ -94,7 +119,9 @@ if (ostrich) {
 // ============ Magnifier speech bubble (just for fun) ============
 // Hovering (or keyboard-focusing) the magnifier reveals the ostrich's speech
 // bubble. On touch screens each tap toggles it, and it stays up in between.
-// Re-setting the gif src with a cache-busting query restarts its scroll-in.
+// A gif only restarts from frame 0 under a new URL, so the scroll-in is
+// replayed from a fresh blob: URL of an in-memory copy (no network); until
+// that copy is ready, a cache-busting query does the same job.
 const magnifier = document.getElementById("magnifierBtn");
 const quote = document.getElementById("quote");
 const quoteImg = document.getElementById("quoteImg");
@@ -104,11 +131,36 @@ if (magnifier && quote && quoteImg) {
   const IDLE_GIF = "assets/quote-stationary.gif";
   const SCROLL_MS = 1820; // full length of the scroll-in gif (26 frames)
   let swapTimer;
+  let scrollBlob = null;
+  let scrollBlobUrl = null;
+
+  // After the page has loaded, so this comes from cache and doesn't compete
+  // with first paint.
+  window.addEventListener(
+    "load",
+    () => {
+      new Image().src = IDLE_GIF;
+      fetch(SCROLL_GIF)
+        .then((res) => (res.ok ? res.blob() : null))
+        .then((blob) => {
+          scrollBlob = blob;
+        })
+        .catch(() => {});
+    },
+    { once: true }
+  );
+
+  const freshScrollSrc = () => {
+    if (!scrollBlob) return `${SCROLL_GIF}?t=${Date.now()}`;
+    if (scrollBlobUrl) URL.revokeObjectURL(scrollBlobUrl);
+    scrollBlobUrl = URL.createObjectURL(scrollBlob);
+    return scrollBlobUrl;
+  };
 
   const showQuote = () => {
     quote.hidden = false;
-    // Restart the scroll-in from frame 0 (cache-bust forces a replay).
-    quoteImg.src = `${SCROLL_GIF}?t=${Date.now()}`;
+    magnifier.setAttribute("aria-expanded", "true");
+    quoteImg.src = freshScrollSrc();
     // Once it has played through once, switch to the idle gif so the
     // scroll-in doesn't loop.
     clearTimeout(swapTimer);
@@ -119,6 +171,7 @@ if (magnifier && quote && quoteImg) {
   const hideQuote = () => {
     clearTimeout(swapTimer);
     quote.hidden = true;
+    magnifier.setAttribute("aria-expanded", "false");
   };
 
   // Pointer events (not mouse events) so the fake hover browsers fire around a
@@ -129,8 +182,17 @@ if (magnifier && quote && quoteImg) {
   const setPinned = (value) => {
     pinned = value;
     magnifier.classList.toggle("is-pinned", pinned);
-    if (pinned) showQuote();
-    else hideQuote();
+    if (!pinned) hideQuote();
+    else if (quote.hidden) showQuote();
+  };
+
+  // Older Safari throws on the unknown selector; treat that as "not keyboard".
+  const isKeyboardFocus = () => {
+    try {
+      return magnifier.matches(":focus-visible");
+    } catch {
+      return false;
+    }
   };
 
   magnifier.addEventListener("pointerenter", (e) => {
@@ -142,14 +204,16 @@ if (magnifier && quote && quoteImg) {
   magnifier.addEventListener("pointerdown", (e) => {
     lastPointerType = e.pointerType;
   });
-  magnifier.addEventListener("click", () => {
-    if (lastPointerType === "touch") setPinned(!pinned);
+  // Touch taps and keyboard presses (Enter/Space, detail 0) toggle; mouse
+  // clicks don't, since hover already shows it.
+  magnifier.addEventListener("click", (e) => {
+    if (lastPointerType === "touch" || e.detail === 0) setPinned(!pinned);
     lastPointerType = "";
   });
 
   // Keyboard only: some mobile browsers focus the button on tap too.
   magnifier.addEventListener("focus", () => {
-    if (magnifier.matches(":focus-visible")) showQuote();
+    if (isKeyboardFocus() && quote.hidden) showQuote();
   });
   magnifier.addEventListener("blur", () => {
     if (!pinned) hideQuote();
@@ -194,6 +258,7 @@ if (navList) {
   const BOUNCE_SCALE = 1.4; // how big a letter pops at the top of its bounce
   const BOUNCE_LIFT = 10; // px a letter jumps
   const BOUNCE_MS = 380;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   const chars = [];
 
@@ -260,6 +325,7 @@ if (navList) {
 
   // Pop up, squash slightly on the way down, settle back onto the wave.
   const bounce = (c) => {
+    if (reducedMotion.matches) return;
     const at = (dy, scale) =>
       `translateY(${c.waveY + dy}px) rotate(${c.waveAngle}deg) scale(${scale})`;
     if (c.anim) c.anim.cancel();
@@ -346,7 +412,8 @@ document.querySelectorAll('[role="tablist"]').forEach((tablist) => {
       const on = t === tab;
       t.setAttribute("aria-selected", String(on));
       t.tabIndex = on ? 0 : -1;
-      document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+      const panel = document.getElementById(t.getAttribute("aria-controls"));
+      if (panel) panel.hidden = !on;
     });
   };
 

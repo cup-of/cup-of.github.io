@@ -35,6 +35,7 @@ body {
 img {
   display: block;
   max-width: 100%;
+  height: auto;
 }
 
 a {
@@ -61,6 +62,8 @@ a {
   z-index: 9999;
 }
 
+/* Positioned with transform only (set in script.js) so following the pointer
+   never triggers layout. */
 .frog-cursor {
   position: absolute;
   top: 0;
@@ -74,6 +77,7 @@ a {
   transform: translate(-50%, -50%);
   pointer-events: none;
   opacity: 0;
+  will-change: transform;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -113,6 +117,10 @@ a {
   width: clamp(320px, 88vw, 70rem);
   aspect-ratio: 2756 / 1295;
   background-image: url("assets/header-sparkles.gif");
+  background-image: image-set(
+    url("assets/header-sparkles.webp") type("image/webp"),
+    url("assets/header-sparkles.gif") type("image/gif")
+  );
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center;
@@ -153,9 +161,13 @@ a {
   height: auto;
 }
 
-.header-bar__logo {
+.header-bar__title {
   flex: 0 1 auto;
   min-width: 0;
+  margin: 0;
+}
+
+.header-bar__logo {
   width: clamp(200px, 56vw, 35rem);
   max-width: 100%;
 }
@@ -302,8 +314,6 @@ a {
 .nav__char {
   display: inline-block;
   transform-origin: center bottom;
-  transition: transform 0.12s ease-out;
-  will-change: transform;
 }
 
 .nav__list a:hover {
@@ -353,27 +363,40 @@ a {
   fill: var(--salmon);
 }
 
+/* WebP where supported (identical pixels, about half the bytes), PNG otherwise. */
 .section--about {
   background-color: var(--salmon);
   background-image: url("assets/content-bg-top.png"); /* pink triangles */
+  background-image: image-set(
+    url("assets/content-bg-top.webp") type("image/webp"),
+    url("assets/content-bg-top.png") type("image/png")
+  );
 }
 
 .section--calendar,
 .section--mailing {
   background-color: var(--yellow);
   background-image: url("assets/content-bg-bottom.png"); /* yellow rings */
+  background-image: image-set(
+    url("assets/content-bg-bottom.webp") type("image/webp"),
+    url("assets/content-bg-bottom.png") type("image/png")
+  );
 }
 
 .section--contact {
   background-color: var(--sky);
   background-image: url("assets/content-bg-mid.png"); /* blue diamonds */
+  background-image: image-set(
+    url("assets/content-bg-mid.webp") type("image/webp"),
+    url("assets/content-bg-mid.png") type("image/png")
+  );
 }
 
 /* Same face as the footer wordmark ("HiFi Arts Co."). Brown rather than the
    footer's cream, which would disappear on the yellow sections. */
 .section__title {
   margin: 0 0 1.75rem;
-  font-family: "Titan One", cursive;
+  font-family: "Titan One", system-ui, sans-serif;
   font-weight: 400;
   font-size: clamp(2rem, 4.5vw, 3rem);
   line-height: 1.1;
@@ -608,9 +631,11 @@ a {
   transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
 
-.btn:hover {
-  transform: translate(-1px, -1px);
-  box-shadow: 5px 5px 0 var(--brown);
+@media (hover: hover) {
+  .btn:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 5px 5px 0 var(--brown);
+  }
 }
 
 .btn:active {
@@ -622,8 +647,11 @@ a {
   position: absolute;
   width: 1px;
   height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
   overflow: hidden;
-  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
   white-space: nowrap;
 }
 
@@ -636,7 +664,7 @@ a {
 }
 
 .site-footer__name {
-  font-family: "Titan One", cursive;
+  font-family: "Titan One", system-ui, sans-serif;
   font-size: clamp(1.6rem, 3.4vw, 2.4rem);
   font-weight: 400;
   margin: 0 0 0.75rem;

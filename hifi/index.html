@@ -8,16 +8,18 @@
       name="description"
       content="HiFi Arts Co. — art workshops and community in San Diego, California."
     />
+    <meta name="theme-color" content="#63c9bc" />
     <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png" />
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Titan+One&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500..700&family=Titan+One&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="styles.css" />
+    <script src="script.js" defer></script>
   </head>
   <body>
     <!-- Custom frog cursor (follows the mouse; swapped in script.js) -->
@@ -32,22 +34,42 @@
       <div class="header-bar">
         <!-- Ostrich enters once, then loops its blink (swapped in script.js) -->
         <div class="header-bar__ostrich">
-          <img
-            id="ostrichImg"
-            src="assets/ostrich-entering.gif"
-            alt="HiFi Arts Co. ostrich mascot"
-          />
+          <picture>
+            <source id="ostrichSource" srcset="assets/ostrich-entering.webp" type="image/webp" />
+            <img
+              id="ostrichImg"
+              src="assets/ostrich-entering.gif"
+              width="700"
+              height="800"
+              alt="HiFi Arts Co. ostrich mascot"
+            />
+          </picture>
         </div>
 
-        <img
-          class="header-bar__logo"
-          src="assets/logo.png"
-          alt="HiFi Arts Co."
-        />
+        <h1 class="header-bar__title">
+          <picture>
+            <source srcset="assets/logo.webp" type="image/webp" />
+            <img
+              class="header-bar__logo"
+              src="assets/logo.png"
+              width="1200"
+              height="592"
+              alt="HiFi Arts Co."
+              fetchpriority="high"
+            />
+          </picture>
+        </h1>
 
         <div class="magnifier-wrap">
-          <button class="magnifier" id="magnifierBtn" type="button" aria-label="Search">
-            <img src="assets/magnifying-glass.gif" alt="" aria-hidden="true" />
+          <button
+            class="magnifier"
+            id="magnifierBtn"
+            type="button"
+            aria-label="Magnifying glass"
+            aria-controls="quote"
+            aria-expanded="false"
+          >
+            <img src="assets/magnifying-glass.gif" width="520" height="520" alt="" />
           </button>
 
           <!-- Just-for-fun speech bubble, revealed on magnifier hover -->
@@ -55,6 +77,8 @@
             <img
               id="quoteImg"
               src="assets/quote-scrolling.gif"
+              width="720"
+              height="339"
               alt="I don't really do anything. I'm just here lookin' cute."
             />
           </div>
@@ -126,7 +150,10 @@
             <img
               class="card__media"
               src="https://placehold.co/1000x600/63c9bc/4a3728?text=Workshop+calendar+plugin"
+              width="1000"
+              height="600"
               alt="Workshop calendar placeholder"
+              loading="lazy"
             />
           </div>
         </div>
@@ -184,7 +211,7 @@
             <!-- Placeholder: not connected to a mailing service yet -->
             <form class="signup" id="signupForm">
               <label class="visually-hidden" for="signupEmail">Email address</label>
-              <input id="signupEmail" type="email" placeholder="you@example.com" required />
+              <input id="signupEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" required />
               <button class="btn" type="submit">Subscribe</button>
             </form>
             <p class="fine-print">Lorem ipsum dolor sit amet. Unsubscribe anytime.</p>
@@ -203,9 +230,7 @@
         4586 Park Boulevard<br />
         San Diego, California 92116
       </p>
-      <p class="site-footer__copy">&copy; <span id="year"></span> ZoshHifiartsco</p>
+      <p class="site-footer__copy">&copy; <span id="year">2026</span> ZoshHifiartsco</p>
     </footer>
-
-    <script src="script.js"></script>
   </body>
 </html>
