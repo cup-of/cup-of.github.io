@@ -120,10 +120,10 @@ if (magnifier && quote && quoteImg) {
   magnifier.addEventListener("blur", hideQuote);
 }
 
-// ============ Wavy nav + dock-style hover magnification ============
+// ============ Wavy nav + per-letter bounce ============
 // Each nav letter becomes its own span so we can (1) offset it along a sine
-// wave to echo the band, and (2) scale it based on cursor proximity on hover
-// (like the macOS dock). No library needed — just distance math + a falloff.
+// wave to echo the band, and (2) bounce it on its own the moment the pointer
+// or finger moves onto it, so sweeping across ticks the letters one by one.
 const navList = document.querySelector(".nav__list");
 const navBand = document.querySelector(".nav-band");
 const navWave = document.querySelector(".nav-band__wave");
@@ -155,9 +155,9 @@ if (navList) {
   // text wave are both derived from this, so they always stay in sync.
   const TARGET_WAVELENGTH = 230; // px per wave
   const WAVE_AMP_RATIO = 0.2;
-  const DOCK_MAX_SCALE = 1.65; // biggest a letter grows under the cursor
-  const DOCK_RANGE = 95; // px of influence on either side of the cursor
-  const DOCK_LIFT = 7; // px a magnified letter rises
+  const BOUNCE_SCALE = 1.4; // how big a letter pops at the top of its bounce
+  const BOUNCE_LIFT = 10; // px a letter jumps
+  const BOUNCE_MS = 380;
 
   const chars = [];
 
@@ -172,7 +172,7 @@ if (navList) {
       span.setAttribute("aria-hidden", "true");
       span.textContent = ch === " " ? "\u00A0" : ch;
       link.appendChild(span);
-      chars.push({ el: span, cx: 0, wx: 0, waveY: 0, waveAngle: 0, isDot: false });
+      chars.push({ el: span, left: 0, right: 0, wx: 0, waveY: 0, waveAngle: 0, isDot: false });
     }
   });
 
@@ -184,7 +184,7 @@ if (navList) {
     dot.className = "nav__dot";
     dot.setAttribute("aria-hidden", "true");
     li.appendChild(dot);
-    chars.push({ el: dot, cx: 0, wx: 0, waveY: 0, waveAngle: 0, isDot: true });
+    chars.push({ el: dot, left: 0, right: 0, wx: 0, waveY: 0, waveAngle: 0, isDot: true });
   });
 
   const applyWave = (c) => {
@@ -210,8 +210,9 @@ if (navList) {
     chars.forEach((c) => (c.el.style.transform = "none"));
     chars.forEach((c) => {
       const rect = c.el.getBoundingClientRect();
-      c.cx = rect.left + rect.width / 2; // viewport x, used by the dock effect
-      c.wx = c.cx - band.left; // x within the band, used by the wave
+      c.left = rect.left; // viewport x bounds, used to find the letter to bounce
+      c.right = rect.right;
+      c.wx = rect.left + rect.width / 2 - band.left; // x within the band, for the wave
     });
     chars.forEach((c) => {
       c.waveY = -amp * Math.sin(omega * c.wx);
@@ -221,25 +222,39 @@ if (navList) {
     });
   };
 
-  const magnify = (pointerX) => {
-    chars.forEach((c) => {
-      if (c.isDot) {
-        applyWave(c);
-        return;
-      }
-      const t = Math.max(0, 1 - Math.abs(pointerX - c.cx) / DOCK_RANGE);
-      const eased = t * t * (3 - 2 * t); // smoothstep falloff
-      const scale = 1 + (DOCK_MAX_SCALE - 1) * eased;
-      const lift = DOCK_LIFT * eased;
-      c.el.style.transform = `translateY(${c.waveY - lift}px) rotate(${c.waveAngle}deg) scale(${scale})`;
-    });
+  // Pop up, squash slightly on the way down, settle back onto the wave.
+  const bounce = (c) => {
+    const at = (dy, scale) =>
+      `translateY(${c.waveY + dy}px) rotate(${c.waveAngle}deg) scale(${scale})`;
+    if (c.anim) c.anim.cancel();
+    c.anim = c.el.animate(
+      [
+        { transform: at(0, 1) },
+        { transform: at(-BOUNCE_LIFT, BOUNCE_SCALE), offset: 0.35 },
+        { transform: at(2, 0.96), offset: 0.7 },
+        { transform: at(0, 1) },
+      ],
+      { duration: BOUNCE_MS, easing: "ease-out" }
+    );
   };
 
-  const resetMagnify = () => chars.forEach(applyWave);
+  // Only fire when the pointer crosses onto a new letter, so resting on one
+  // doesn't retrigger it. Spaces and the gaps between links don't bounce.
+  let lastHit = null;
+  const bounceAt = (pointerX) => {
+    const hit = chars.find((c) => !c.isDot && pointerX >= c.left && pointerX < c.right);
+    if (hit === lastHit) return;
+    lastHit = hit;
+    if (hit && hit.el.textContent.trim()) bounce(hit);
+  };
 
-  // Touch: pressing shows the wave under the finger and dragging sideways
-  // sweeps it along (CSS touch-action leaves horizontal drags to us). A drag
-  // that ends on a link shouldn't count as tapping it.
+  const resetBounce = () => {
+    lastHit = null;
+  };
+
+  // Touch: pressing bounces the letter under the finger and dragging sideways
+  // bounces each letter it crosses (CSS touch-action leaves horizontal drags
+  // to us). A drag that ends on a link shouldn't count as tapping it.
   const DRAG_SLOP = 10; // px of travel before a touch counts as a drag
   let touchStartX = 0;
   let touchDragged = false;
@@ -248,18 +263,18 @@ if (navList) {
     touchDragged = false;
     if (e.pointerType !== "touch") return;
     touchStartX = e.clientX;
-    magnify(e.clientX);
+    bounceAt(e.clientX);
   });
 
   navList.addEventListener("pointermove", (e) => {
     if (e.pointerType === "touch" && Math.abs(e.clientX - touchStartX) > DRAG_SLOP) {
       touchDragged = true;
     }
-    magnify(e.clientX);
+    bounceAt(e.clientX);
   });
 
-  navList.addEventListener("pointerleave", resetMagnify);
-  navList.addEventListener("pointercancel", resetMagnify);
+  navList.addEventListener("pointerleave", resetBounce);
+  navList.addEventListener("pointercancel", resetBounce);
 
   navList.addEventListener(
     "click",
