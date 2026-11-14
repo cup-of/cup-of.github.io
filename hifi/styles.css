@@ -163,7 +163,15 @@ a {
   transition: transform 0.15s ease;
 }
 
-.magnifier:hover {
+/* Hover only where hover is real, so a tap doesn't leave it stuck tilted;
+   on touch the tilt instead marks the bubble as toggled on. */
+@media (hover: hover) {
+  .magnifier:hover {
+    transform: rotate(-8deg) scale(1.08);
+  }
+}
+
+.magnifier.is-pinned {
   transform: rotate(-8deg) scale(1.08);
 }
 
@@ -571,6 +579,22 @@ a {
   font-size: 0.85rem;
   font-weight: 700;
   margin: 0;
+}
+
+/* ============ Desktop ============ */
+@media (min-width: 901px) {
+  /* Magnifier pinned near the right edge, mirroring the ostrich. Its old slot
+     stays reserved (padding-right) so the logo doesn't move. */
+  .header-bar {
+    padding-right: calc(clamp(110px, 19vw, 240px) + var(--header-gap));
+  }
+
+  .magnifier-wrap {
+    position: absolute;
+    right: clamp(2rem, 5vw, 5rem);
+    top: 50%;
+    transform: translateY(-50%);
+  }
 }
 
 /* ============ Tablet & mobile ============ */

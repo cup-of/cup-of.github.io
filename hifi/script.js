@@ -86,7 +86,8 @@ if (ostrich) {
 }
 
 // ============ Magnifier speech bubble (just for fun) ============
-// Hovering (or focusing) the magnifier reveals the ostrich's speech bubble.
+// Hovering (or keyboard-focusing) the magnifier reveals the ostrich's speech
+// bubble. On touch screens each tap toggles it, and it stays up in between.
 // Re-setting the gif src with a cache-busting query restarts its scroll-in.
 const magnifier = document.getElementById("magnifierBtn");
 const quote = document.getElementById("quote");
@@ -114,10 +115,39 @@ if (magnifier && quote && quoteImg) {
     quote.hidden = true;
   };
 
-  magnifier.addEventListener("mouseenter", showQuote);
-  magnifier.addEventListener("focus", showQuote);
-  magnifier.addEventListener("mouseleave", hideQuote);
-  magnifier.addEventListener("blur", hideQuote);
+  // Pointer events (not mouse events) so the fake hover browsers fire around a
+  // tap can be ignored; otherwise tapping anywhere else would close the bubble.
+  let pinned = false;
+  let lastPointerType = "";
+
+  const setPinned = (value) => {
+    pinned = value;
+    magnifier.classList.toggle("is-pinned", pinned);
+    if (pinned) showQuote();
+    else hideQuote();
+  };
+
+  magnifier.addEventListener("pointerenter", (e) => {
+    if (e.pointerType !== "touch") showQuote();
+  });
+  magnifier.addEventListener("pointerleave", (e) => {
+    if (e.pointerType !== "touch" && !pinned) hideQuote();
+  });
+  magnifier.addEventListener("pointerdown", (e) => {
+    lastPointerType = e.pointerType;
+  });
+  magnifier.addEventListener("click", () => {
+    if (lastPointerType === "touch") setPinned(!pinned);
+    lastPointerType = "";
+  });
+
+  // Keyboard only: some mobile browsers focus the button on tap too.
+  magnifier.addEventListener("focus", () => {
+    if (magnifier.matches(":focus-visible")) showQuote();
+  });
+  magnifier.addEventListener("blur", () => {
+    if (!pinned) hideQuote();
+  });
 }
 
 // ============ Wavy nav + per-letter bounce ============
