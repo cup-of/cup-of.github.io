@@ -19,8 +19,11 @@
   box-sizing: border-box;
 }
 
+/* The canvas shows past the end of the page (iOS bounce, under Safari's
+   floating toolbar), so it matches the footer instead of white. */
 html {
   scroll-behavior: smooth;
+  background-color: var(--salmon);
 }
 
 body {
@@ -98,6 +101,9 @@ a {
   /* The speech bubble pokes a few px past the right edge on phones; clip
      sideways only so it can't make the page scroll horizontally. */
   overflow-x: clip;
+  /* Teal above the page for iOS pull-down bounce (the canvas is salmon for
+     the bottom). A shadow doesn't add scrollable area. */
+  box-shadow: 0 -50vh 0 50vh var(--teal);
   background: var(--teal);
   /* Minimums keep enough headroom on small screens for the magnifier's speech
      bubble (fixed height) to sit above it without clipping. Desktop is capped
