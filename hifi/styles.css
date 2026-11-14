@@ -79,6 +79,8 @@ a {
 
 /* ============ Header ============ */
 .site-header {
+  --ostrich-size: clamp(120px, 26vw, 340px);
+  --header-gap: clamp(0.5rem, 3vw, 2.5rem);
   position: relative;
   background: var(--teal);
   /* Minimums keep enough headroom on small screens for the magnifier's speech
@@ -105,21 +107,37 @@ a {
   pointer-events: none;
 }
 
-/* Ostrich · logo · magnifier laid out in a row so they never overlap */
+/* Logo · magnifier in a row. The ostrich is pinned to the left edge, but its
+   old slot in the row is still reserved (padding + min-height) so the logo,
+   magnifier and header height stay where they were. */
 .header-bar {
   position: relative;
   z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(0.5rem, 3vw, 2.5rem);
-  max-width: 82rem;
-  margin: 0 auto;
+  gap: var(--header-gap);
+  min-height: var(--ostrich-size);
+  padding-left: calc(var(--ostrich-size) + var(--header-gap));
 }
 
+/* The art's neck runs off its left edge, so it reads as coming from offscreen. */
 .header-bar__ostrich {
-  flex: 0 0 auto;
-  width: clamp(120px, 26vw, 340px);
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: var(--ostrich-size);
+  aspect-ratio: 1;
+}
+
+/* Bottom-anchored because the entrance gif is taller than the blink gif
+   (extra headroom above), and their final/first frames line up at the bottom. */
+.header-bar__ostrich img {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
   height: auto;
 }
 

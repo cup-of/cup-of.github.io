@@ -31,6 +31,30 @@ if (cursor) {
   });
 }
 
+// ============ Ostrich entrance ============
+// The entrance gif plays once and holds its last frame, which is identical to
+// the blink gif's first frame. Swapping late is invisible; swapping early would
+// cut the entrance short.
+const ostrich = document.getElementById("ostrichImg");
+
+if (ostrich) {
+  const BLINK_GIF = "assets/ostrich-blinking.gif";
+  const ENTER_MS = 1500; // full length of the entrance gif (pose settles ~1.1s)
+  new Image().src = BLINK_GIF; // preload so the swap is instant
+
+  const startBlinking = () => {
+    setTimeout(() => {
+      ostrich.src = BLINK_GIF;
+    }, ENTER_MS);
+  };
+
+  if (ostrich.complete) {
+    startBlinking();
+  } else {
+    ostrich.addEventListener("load", startBlinking, { once: true });
+  }
+}
+
 // ============ Magnifier speech bubble (just for fun) ============
 // Hovering (or focusing) the magnifier reveals the ostrich's speech bubble.
 // Re-setting the gif src with a cache-busting query restarts its scroll-in.
