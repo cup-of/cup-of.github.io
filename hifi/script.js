@@ -118,48 +118,57 @@ if (ostrich) {
 
 // ============ Magnifier speech bubble (just for fun) ============
 // Hovering (or keyboard-focusing) the magnifier reveals the ostrich's speech
-// bubble. On touch screens each tap toggles it, and it stays up in between.
-// A gif only restarts from frame 0 under a new URL, so the scroll-in is
-// replayed from a fresh blob: URL of an in-memory copy (no network); until
-// that copy is ready, a cache-busting query does the same job.
+// bubble and the glass's mouth starts moving; otherwise the glass is a still
+// frame. On touch screens each tap toggles it, and it stays up in between.
+// A gif only restarts from frame 0 under a new URL, so both gifs are replayed
+// from a fresh blob: URL of an in-memory copy (no network); until that copy is
+// ready, a cache-busting query does the same job.
 const magnifier = document.getElementById("magnifierBtn");
 const quote = document.getElementById("quote");
 const quoteImg = document.getElementById("quoteImg");
+const glassImg = magnifier && magnifier.querySelector("img");
 
-if (magnifier && quote && quoteImg) {
-  const SCROLL_GIF = "assets/quote-scrolling.gif";
-  const IDLE_GIF = "assets/quote-stationary.gif";
-  const SCROLL_MS = 1820; // full length of the scroll-in gif (26 frames)
-  let swapTimer;
-  let scrollBlob = null;
-  let scrollBlobUrl = null;
-
-  // After the page has loaded, so this comes from cache and doesn't compete
-  // with first paint.
+// Returns a function giving a URL that plays `url` from its first frame.
+// The copy is fetched after the page has loaded, so it comes from cache (or
+// at least doesn't compete with first paint).
+const replayable = (url) => {
+  let blob = null;
+  let blobUrl = null;
   window.addEventListener(
     "load",
     () => {
-      new Image().src = IDLE_GIF;
-      fetch(SCROLL_GIF)
+      fetch(url)
         .then((res) => (res.ok ? res.blob() : null))
-        .then((blob) => {
-          scrollBlob = blob;
+        .then((b) => {
+          blob = b;
         })
         .catch(() => {});
     },
     { once: true }
   );
-
-  const freshScrollSrc = () => {
-    if (!scrollBlob) return `${SCROLL_GIF}?t=${Date.now()}`;
-    if (scrollBlobUrl) URL.revokeObjectURL(scrollBlobUrl);
-    scrollBlobUrl = URL.createObjectURL(scrollBlob);
-    return scrollBlobUrl;
+  return () => {
+    if (!blob) return `${url}?t=${Date.now()}`;
+    if (blobUrl) URL.revokeObjectURL(blobUrl);
+    blobUrl = URL.createObjectURL(blob);
+    return blobUrl;
   };
+};
+
+if (magnifier && quote && quoteImg && glassImg) {
+  const IDLE_GIF = "assets/quote-stationary.gif";
+  const SCROLL_MS = 1820; // full length of the scroll-in gif (26 frames)
+  // The still is the talking gif's first frame, so the swap is seamless.
+  const GLASS_STILL = "assets/magnifying-glass-still.png";
+  const freshScrollSrc = replayable("assets/quote-scrolling.gif");
+  const freshTalkingSrc = replayable("assets/magnifying-glass.gif");
+  let swapTimer;
+
+  window.addEventListener("load", () => (new Image().src = IDLE_GIF), { once: true });
 
   const showQuote = () => {
     quote.hidden = false;
     magnifier.setAttribute("aria-expanded", "true");
+    glassImg.src = freshTalkingSrc();
     quoteImg.src = freshScrollSrc();
     // Once it has played through once, switch to the idle gif so the
     // scroll-in doesn't loop.
@@ -172,6 +181,7 @@ if (magnifier && quote && quoteImg) {
     clearTimeout(swapTimer);
     quote.hidden = true;
     magnifier.setAttribute("aria-expanded", "false");
+    glassImg.src = GLASS_STILL;
   };
 
   // Pointer events (not mouse events) so the fake hover browsers fire around a
@@ -440,6 +450,19 @@ const signupForm = document.getElementById("signupForm");
 if (signupForm) {
   signupForm.addEventListener("submit", (event) => event.preventDefault());
 }
+
+// ============ Overscroll color ============
+// The canvas color is what shows when bouncing past either end of the page:
+// teal in the top half (matches the header), salmon in the bottom half
+// (matches the footer).
+const root = document.documentElement;
+const updateCanvasColor = () => {
+  const halfway = (root.scrollHeight - window.innerHeight) / 2;
+  root.classList.toggle("is-near-top", window.scrollY < halfway);
+};
+updateCanvasColor();
+window.addEventListener("scroll", updateCanvasColor, { passive: true });
+window.addEventListener("resize", updateCanvasColor);
 
 // ============ Footer year ============
 const yearEl = document.getElementById("year");
